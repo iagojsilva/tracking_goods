@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-@main struct MyApp: App {
+@main struct JaCompreiApp: App {
     let dataContainer = DataContainer(includeSample: false)
 
     var body: some Scene {

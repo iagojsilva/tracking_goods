@@ -1,6 +1,6 @@
 //
 //  ProductModel.swift
-//  MyApp
+//  Já Comprei
 //
 //  Created by dembele on 10/10/26.
 //
