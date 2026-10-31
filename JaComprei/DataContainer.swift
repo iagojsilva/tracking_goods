@@ -13,12 +13,22 @@ import SwiftUI
 @MainActor
 class DataContainer {
     var modelContainer: ModelContainer
+
+    // Siri and the UI share one container and main context in this process.
+    // Using the same schema/configuration also opens the same store on a cold launch.
+    private static let persistentStore: Result<ModelContainer, Error> = Result {
+        try makeModelContainer(inMemory: false)
+    }
+
+    static func persistentModelContainer() throws -> ModelContainer {
+        try persistentStore.get()
+    }
     
     var context: ModelContext {
         modelContainer.mainContext
     }
     
-    init(includeSample: Bool) {
+    private static func makeModelContainer(inMemory: Bool) throws -> ModelContainer {
         let schema = Schema([
             Product.self,
             BuyingList.self,
@@ -27,11 +37,18 @@ class DataContainer {
         
         let modelConfiguration = ModelConfiguration(
             schema: schema,
-            isStoredInMemoryOnly: includeSample,
+            isStoredInMemoryOnly: inMemory,
         )
+
+        return try ModelContainer(for: schema, configurations: [modelConfiguration])
+    }
+
+    init(includeSample: Bool) {
         
         do {
-            modelContainer = try ModelContainer(for: schema, configurations: [modelConfiguration])
+            modelContainer = try includeSample
+                ? Self.makeModelContainer(inMemory: true)
+                : Self.persistentModelContainer()
             
             if includeSample {
                 loadSampleProducts()

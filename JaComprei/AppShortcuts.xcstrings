@@ -1,0 +1,21 @@
+{
+  "sourceLanguage" : "pt-BR",
+  "strings" : {
+    "Adicionar compra no ${applicationName}" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "pt-BR" : {
+          "stringSet" : {
+            "state" : "new",
+            "values" : [
+              "Adicionar compra no ${applicationName}",
+              "Adicionar item no ${applicationName}",
+              "Preciso comprar no ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
