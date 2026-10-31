@@ -9,31 +9,6 @@ import Foundation
 import SwiftData
 import SwiftUI
 
-class BuyingList: Identifiable {
-    var name: String
-    var products: [Product]
-
-    init(products: [Product] = [], name: String) {
-        self.products = products
-        self.name = name
-    }
-
-    static func mockedBuyingList() -> [BuyingList] {
-        return [
-            BuyingList(name: "Semana 45"),
-            BuyingList(name: "Semana 46"),
-            BuyingList(name: "Semana 47"),
-            BuyingList(name: "Semana 47.1"),
-            BuyingList(name: "Semana 47.2"),
-            BuyingList(name: "Semana 47.3"),
-            BuyingList(name: "Semana 48"),
-            BuyingList(name: "Semana 49"),
-            BuyingList(name: "Semana 49.1"),
-            BuyingList(name: "Semana 50"),
-        ]
-    }
-}
-
 @Model
 class Product: Identifiable {
     var name: String

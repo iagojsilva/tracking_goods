@@ -20,7 +20,9 @@ class DataContainer {
     
     init(includeSample: Bool) {
         let schema = Schema([
-            Product.self
+            Product.self,
+            BuyingList.self,
+            BuyingItem.self
         ])
         
         let modelConfiguration = ModelConfiguration(

@@ -242,87 +242,6 @@ struct InventoryView: View {
     }
 }
 
-struct GroceriesFormView: View {
-    @State private var text: String = ""
-    @State private var isSelected: Bool = false
-    @State private var products: [Product] = []
-
-    @ViewBuilder
-    func item(product: Product?) -> some View {
-        HStack {
-            Button {
-                if let product = product {
-                    if product.buyDate != nil {
-                        product.buyDate = nil
-                    } else {
-                        product.buyDate = Date()
-                    }
-                }
-            } label: {
-                Image(systemName: product?.buyDate != nil ? "circle.fill" : "circle")
-            }
-            if let product = product {
-                Text(product.name)
-            } else {
-                TextField("qualquer coisa...", text: $text)
-                    .onSubmit {
-                        products.append(Product.new(name: text))
-                        text = ""
-                    }
-            }
-        }
-    }
-
-    var body: some View {
-        List {
-            item(product: nil)
-            ForEach(products) { product in
-                item(product: product)
-            }
-        }
-        .navigationTitle("Compras")
-    }
-}
-
-struct GroceriesListView: View {
-
-    let formString = "groceries/form"
-    @State private var isFormPresented = false
-
-    @State private var buyingLists: [BuyingList]
-
-    init(buyingLists: [BuyingList]) {
-        self.buyingLists = buyingLists
-    }
-
-    var body: some View {
-        NavigationStack {
-            ZStack {
-                List {
-                    ForEach(buyingLists) { buyingList in
-                        Text(buyingList.name)
-                    }
-                }
-            }
-            .toolbar {
-                ToolbarItem(placement: .title) {
-                    Text("Lista de compras")
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        isFormPresented = true
-                    } label: {
-                        Image(systemName: "plus")
-                    }
-                }
-            }
-            .navigationDestination(isPresented: $isFormPresented) {
-                GroceriesFormView()
-            }
-        }
-    }
-}
-
 struct Main: View {
     @Environment(DataContainer.self) private var dataContainer
     @Query(sort: \Product.finishedDate) private var products: [Product]
@@ -340,9 +259,7 @@ struct Main: View {
                     )
                 }
                 Tab("Compras", systemImage: "basket", value: 1) {
-                    GroceriesListView(
-                        buyingLists: BuyingList.mockedBuyingList()
-                    )
+                    GroceriesListView()
                 }
             }
         }
