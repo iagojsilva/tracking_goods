@@ -42,55 +42,55 @@ struct GroceriesListView: View {
 
     var body: some View {
         NavigationStack {
-            List {
-                ForEach(buyingLists) { list in
-                    NavigationLink {
-                        GroceriesFormView(buyingList: list)
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: list.isDone ? "checkmark.circle.fill" : "list.bullet")
-                                .font(.title2)
-                                .foregroundStyle(.tint)
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(list.name)
-                                if list.isDone {
-                                    Text("Concluída")
-                                        .font(.caption)
+            CollectionPage(title: "Listas de compras") {
+                if buyingLists.isEmpty {
+                    CollectionEmptyState(
+                        title: "Nenhuma lista de compras",
+                        systemImage: "basket",
+                        description: "Crie uma lista e adicione o que você precisa comprar.",
+                        actionTitle: "Criar lista",
+                        action: createList
+                    )
+                } else {
+                    List {
+                        ForEach(buyingLists) { list in
+                            NavigationLink {
+                                GroceriesFormView(buyingList: list)
+                            } label: {
+                                HStack(spacing: 12) {
+                                    Image(systemName: list.isDone ? "checkmark.circle.fill" : "list.bullet")
+                                        .font(.title2)
+                                        .foregroundStyle(.tint)
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(list.name)
+                                        if list.isDone {
+                                            Text("Concluída")
+                                                .font(.caption)
+                                                .foregroundStyle(.secondary)
+                                        }
+                                    }
+                                    Spacer()
+                                    Text("\(list.boughtItemCount)/\(list.items.count)")
                                         .foregroundStyle(.secondary)
                                 }
+                                .padding(.vertical, 6)
                             }
-                            Spacer()
-                            Text("\(list.boughtItemCount)/\(list.items.count)")
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.vertical, 6)
-                    }
-                    .swipeActions {
-                        Button("Excluir", role: .destructive) { deletingList = list }
-                        Button("Renomear") { editingList = list }
-                            .tint(.blue)
-                    }
-                    .contextMenu {
-                        Button("Renomear", systemImage: "pencil") { editingList = list }
-                        Button("Excluir lista", systemImage: "trash", role: .destructive) {
-                            deletingList = list
+                            .swipeActions {
+                                Button("Excluir", role: .destructive) { deletingList = list }
+                                Button("Renomear") { editingList = list }
+                                    .tint(.blue)
+                            }
+                            .contextMenu {
+                                Button("Renomear", systemImage: "pencil") { editingList = list }
+                                Button("Excluir lista", systemImage: "trash", role: .destructive) {
+                                    deletingList = list
+                                }
+                            }
                         }
                     }
+                    .scrollContentBackground(.hidden)
                 }
             }
-            .overlay {
-                if buyingLists.isEmpty {
-                    ContentUnavailableView {
-                        Label("Nenhuma lista de compras", systemImage: "basket")
-                    } description: {
-                        Text("Crie uma lista e adicione o que você precisa comprar.")
-                    } actions: {
-                        Button("Criar lista", action: createList)
-                            .buttonStyle(.borderedProminent)
-                    }
-                }
-            }
-            .navigationTitle("Listas de compras")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Nova lista", systemImage: "plus", action: createList)

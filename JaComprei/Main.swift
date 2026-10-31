@@ -180,59 +180,53 @@ struct InventoryView: View {
 
     var body: some View {
         NavigationStack {
-            ZStack {
-                Color.appBackground
-                    .ignoresSafeArea()
-
-                ScrollView {
-                    if cardViewType == .detailed {
-                        LazyVStack {
-                            productCards
-                        }
-                    } else {
-                        WrappingHStack(
-                            alignment: .leading,
-                            horizontalSpacing: 0
-                        ) {
-                            productCards
+            CollectionPage(title: "Inventário") {
+                if products.isEmpty {
+                    CollectionEmptyState(
+                        title: "Nenhum produto",
+                        systemImage: "shippingbox",
+                        description: "Adicione produtos para acompanhar suas compras.",
+                        actionTitle: "Adicionar produto",
+                        action: { productSheet = .add }
+                    )
+                } else {
+                    ScrollView {
+                        if cardViewType == .detailed {
+                            LazyVStack {
+                                productCards
+                            }
+                        } else {
+                            WrappingHStack(
+                                alignment: .leading,
+                                horizontalSpacing: 0
+                            ) {
+                                productCards
+                            }
                         }
                     }
+                    .contentMargins(16, for: .scrollContent)
                 }
-                .contentMargins(16, for: .scrollContent)
             }
             .toolbar {
-                ToolbarItem(placement: .title) {
-                    Text("Produtos")
-                }
-                ToolbarItem {
-                    Button {
-                        cardViewType.toggle()
-                        if cardViewType == .simple {
-                            isSimpleView = true
-                        } else {
-                            isSimpleView = false
+                if !products.isEmpty {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button {
+                            cardViewType.toggle()
+                            if cardViewType == .simple {
+                                isSimpleView = true
+                            } else {
+                                isSimpleView = false
+                            }
+                        } label: {
+                            Image(systemName: "text.justify.left")
                         }
-                    } label: {
-                        Image(systemName: "text.justify.left")
                     }
+                    ToolbarSpacer()
                 }
-                ToolbarSpacer()
-                ToolbarItem {
-                    Button {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Adicionar produto", systemImage: "plus") {
                         productSheet = .add
-                    } label: {
-                        Image(systemName: "plus")
                     }
-                }
-            }
-        }
-        .overlay {
-            if products.isEmpty {
-                ContentUnavailableView {
-                    Label(
-                        "Voce não registrou nenhum produto ainda",
-                        systemImage: "shippingbox"
-                    )
                 }
             }
         }
