@@ -1,6 +1,6 @@
 //
 //  Card.swift
-//  Já Comprei
+//  comprei
 //
 //  Created by dembele on 18/10/26.
 //

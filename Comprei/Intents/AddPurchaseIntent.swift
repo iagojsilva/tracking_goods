@@ -36,12 +36,12 @@ struct AddPurchaseIntent: AppIntent {
         case couldNotSave
 
         var errorDescription: String? {
-            "Não foi possível salvar o item no Já Comprei. Tente novamente."
+            "Não foi possível salvar o item no comprei. Tente novamente."
         }
     }
 }
 
-struct JaCompreiShortcuts: AppShortcutsProvider {
+struct CompreiShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
         AppShortcut(
             intent: AddPurchaseIntent(),

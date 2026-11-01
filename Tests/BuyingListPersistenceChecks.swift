@@ -1,5 +1,5 @@
 // Run on macOS:
-// swiftc -parse-as-library JaComprei/Model/BuyingList.swift Tests/BuyingListPersistenceChecks.swift -o /tmp/buying-list-checks
+// swiftc -parse-as-library Comprei/Model/BuyingList.swift Tests/BuyingListPersistenceChecks.swift -o /tmp/buying-list-checks
 // /tmp/buying-list-checks
 import Foundation
 import SwiftData

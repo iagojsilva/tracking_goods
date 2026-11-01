@@ -1,5 +1,5 @@
 // Run on macOS:
-// swiftc -parse-as-library JaComprei/Model/BuyingList.swift JaComprei/Model/BuyingListActions.swift Tests/SiriPurchaseChecks.swift -o /tmp/siri-purchase-checks
+// swiftc -parse-as-library Comprei/Model/BuyingList.swift Comprei/Model/BuyingListActions.swift Tests/SiriPurchaseChecks.swift -o /tmp/siri-purchase-checks
 // /tmp/siri-purchase-checks
 import Foundation
 import SwiftData
