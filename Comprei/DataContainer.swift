@@ -32,7 +32,8 @@ class DataContainer {
         let schema = Schema([
             Product.self,
             BuyingList.self,
-            BuyingItem.self
+            BuyingItem.self,
+            ReceiptProductName.self
         ])
         
         let modelConfiguration = ModelConfiguration(

@@ -56,6 +56,7 @@ final class BuyingItem {
     var createdAt = Date()
     var isBought = false
     var isFood = true
+    var receiptProductCode: String?
     var brand = ""
     var expirationDate: Date?
     @Attribute(.externalStorage) var uiImage: Data?

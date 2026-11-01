@@ -201,6 +201,7 @@ struct GroceriesFormView: View {
     @Environment(\.modelContext) private var context
     @State private var newItemName = ""
     @State private var isRenaming = false
+    @State private var isImportingReceipt = false
     @State private var errorMessage: String?
     @State private var focusedField: BuyingItemField?
 
@@ -301,6 +302,10 @@ struct GroceriesFormView: View {
                 .accessibilityLabel("Renomear lista: \(buyingList.name)")
             }
             ToolbarItemGroup(placement: .primaryAction) {
+                Button("Importar cupom", systemImage: "doc.text.viewfinder") {
+                    focusedField = nil
+                    isImportingReceipt = true
+                }
                 EditButton()
                 Menu {
                     Button("Renomear lista", systemImage: "pencil") { isRenaming = true }
@@ -324,6 +329,7 @@ struct GroceriesFormView: View {
             if previous == .newItem, current != .newItem { addItem() }
         }
         .onDisappear { addItem() }
+        .sheet(isPresented: $isImportingReceipt) { ReceiptImportView(list: buyingList) }
         .sheet(isPresented: $isRenaming) { BuyingListNameSheet(list: buyingList) }
         .buyingError($errorMessage)
     }
@@ -466,6 +472,15 @@ private struct BuyingItemRow: View {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { name = item.name; return }
         guard trimmed != item.name else { name = trimmed; return }
+        do {
+            if let code = item.receiptProductCode {
+                try ReceiptProductName.remember(code: code, name: trimmed, in: context)
+            }
+        } catch {
+            context.rollback()
+            errorMessage = "Não foi possível salvar o nome do produto."
+            return
+        }
         let saved = saveBuyingChange(in: context, error: $errorMessage) { item.name = trimmed }
         name = saved ? trimmed : item.name
     }
