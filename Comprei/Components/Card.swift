@@ -64,6 +64,11 @@ struct ProductCard: View {
                         )
                     Spacer()
                         .frame(width: 0, height: 0)
+                    if !product.brand.isEmpty {
+                        Text(product.brand)
+                            .font(.subheadline)
+                            .foregroundStyle(Color.secondaryText)
+                    }
                     if let buyDate = product.buyDate {
                         Label(
                             "Comprado em \(formatDate(date: buyDate))",

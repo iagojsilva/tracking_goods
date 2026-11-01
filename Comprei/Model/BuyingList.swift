@@ -55,6 +55,10 @@ final class BuyingItem {
     var position: Int
     var createdAt = Date()
     var isBought = false
+    var isFood = true
+    var brand = ""
+    var expirationDate: Date?
+    @Attribute(.externalStorage) var uiImage: Data?
     var list: BuyingList?
 
     init(name: String, position: Int) {

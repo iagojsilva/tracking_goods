@@ -17,6 +17,7 @@ struct AddProduct: View {
     @Environment(DataContainer.self) private var dataContainer
 
     @State private var productName: String = ""
+    @State private var brand: String = ""
     @State private var isFood: Bool = false
     @State private var buyDate: Date = Date()
     @State private var expirationDate: Date = Date()
@@ -27,6 +28,7 @@ struct AddProduct: View {
     init(product: Product?) {
         self.product = product
         _productName = State(initialValue: product?.name ?? "")
+        _brand = State(initialValue: product?.brand ?? "")
         _isFood = State(initialValue: product?.isFood ?? false)
         _buyDate = State(initialValue: product?.buyDate ?? Date())
         _expirationDate = State(
@@ -40,6 +42,7 @@ struct AddProduct: View {
             VStack {
                 Form {
                     TextField("Nome do produto", text: $productName)
+                    BrandField(brand: $brand)
                     Toggle(isOn: $isFood) {
                         Text("É comida?")
                     }
@@ -83,6 +86,7 @@ struct AddProduct: View {
                     ProductCard(
                         product: Product(
                             name: productName,
+                            brand: brand,
                             isFood: isFood,
                             buyDate: buyDate,
                             expirationDate: expirationDate,
@@ -96,6 +100,7 @@ struct AddProduct: View {
                     Button(self.product != nil ? "Salvar" : "Adicionar") {
                         if let product {
                             product.name = productName
+                            product.brand = brand.trimmingCharacters(in: .whitespacesAndNewlines)
                             product.isFood = isFood
                             product.buyDate = buyDate
                             product.expirationDate = expirationDate
@@ -103,6 +108,7 @@ struct AddProduct: View {
                         } else {
                             let product = Product(
                                 name: productName,
+                                brand: brand.trimmingCharacters(in: .whitespacesAndNewlines),
                                 isFood: isFood,
                                 buyDate: buyDate,
                                 expirationDate: expirationDate,

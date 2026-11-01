@@ -3,7 +3,7 @@ import SwiftUI
 
 // All list mutations save explicitly so failures can be shown and rolled back.
 @MainActor
-private func saveBuyingChange(
+func saveBuyingChange(
     in context: ModelContext,
     error: Binding<String?>,
     change: () -> Void
@@ -19,7 +19,7 @@ private func saveBuyingChange(
     }
 }
 
-private extension View {
+extension View {
     func buyingError(_ message: Binding<String?>) -> some View {
         alert("Não foi possível salvar", isPresented: Binding(
             get: { message.wrappedValue != nil },
@@ -384,6 +384,7 @@ private struct BuyingItemRow: View {
     @Environment(\.modelContext) private var context
     @State private var name: String
     @State private var errorMessage: String?
+    @State private var isExpanded = false
     let focusedField: Binding<BuyingItemField?>
     let onNext: () -> Void
 
@@ -399,34 +400,64 @@ private struct BuyingItemRow: View {
     }
 
     var body: some View {
-        HStack {
-            Button {
-                _ = saveBuyingChange(in: context, error: $errorMessage) {
-                    item.isBought.toggle()
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Button {
+                    _ = saveBuyingChange(in: context, error: $errorMessage) {
+                        item.isBought.toggle()
+                    }
+                } label: {
+                    Image(systemName: item.isBought ? "checkmark.circle.fill" : "circle")
+                        .font(.title2)
+                        .foregroundStyle(item.isBought ? Color.accentColor : Color.secondary)
+                        .frame(width: 32, height: 44)
                 }
-            } label: {
-                Image(systemName: item.isBought ? "checkmark.circle.fill" : "circle")
-                    .font(.title2)
-                    .foregroundStyle(item.isBought ? Color.accentColor : Color.secondary)
-                    .frame(width: 32, height: 44)
-            }
-            .buttonStyle(.borderless)
-            .accessibilityLabel(item.isBought ? "Marcar \(item.name) como não comprado" : "Marcar \(item.name) como comprado")
-            .accessibilityValue(item.isBought ? "Comprado" : "Não comprado")
+                .buttonStyle(.borderless)
+                .accessibilityLabel(item.isBought ? "Marcar \(item.name) como não comprado" : "Marcar \(item.name) como comprado")
+                .accessibilityValue(item.isBought ? "Comprado" : "Não comprado")
 
-            BuyingListTextField(
-                placeholder: "Nome do item",
-                text: $name,
-                focusedField: focusedField,
-                field: .item(item.id),
-                isBought: item.isBought,
-                onReturn: { commit(); onNext() }
-            )
-            .onChange(of: focusedField.wrappedValue) { previous, current in
-                if previous == .item(item.id), current != .item(item.id) { commit() }
+                BuyingListTextField(
+                    placeholder: "Nome do item",
+                    text: $name,
+                    focusedField: focusedField,
+                    field: .item(item.id),
+                    isBought: item.isBought,
+                    onReturn: { commit(); onNext() }
+                )
+                .fixedSize(horizontal: false, vertical: true)
+                .onChange(of: focusedField.wrappedValue) { previous, current in
+                    if previous == .item(item.id), current != .item(item.id) { commit() }
+                }
+                .onDisappear { commit() }
+
+                Button {
+                    commit()
+                    focusedField.wrappedValue = nil
+                    isExpanded.toggle()
+                } label: {
+                    Image(systemName: isExpanded ? "info.circle.fill" : "info.circle")
+                        .font(.title3)
+                        .frame(width: 44, height: 44)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Detalhes de \(item.name)")
+                .accessibilityValue(isExpanded ? "Expandido" : "Recolhido")
             }
-            .onDisappear { commit() }
+            .fixedSize(horizontal: false, vertical: true)
+            // Keep UIKit's input frame stable while the space below it expands.
+            .transaction { $0.animation = nil }
+
+            VStack(alignment: .leading, spacing: 0) {
+                if isExpanded {
+                    BuyingItemDetailsView(item: item)
+                        .padding(.leading, 40)
+                        .padding(.trailing, 8)
+                        .padding(.vertical, 12)
+                        .transition(.identity)
+                }
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .buyingError($errorMessage)
     }
 

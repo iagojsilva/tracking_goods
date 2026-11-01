@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		000000000000000000000120 /* comprei.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = "comprei.app"; path = "comprei.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000000000000000000120 /* comprei.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = comprei.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -59,8 +59,8 @@
 			fileSystemSynchronizedGroups = (
 				000000000000000000000010 /* Comprei */,
 			);
-			name = "comprei";
-			productName = "comprei";
+			name = comprei;
+			productName = comprei;
 			productReference = 000000000000000000000120 /* comprei.app */;
 			productType = "com.apple.product-type.application";
 		};
@@ -260,7 +260,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "comprei";
+				INFOPLIST_KEY_CFBundleDisplayName = comprei;
 				INFOPLIST_KEY_NSCameraUsageDescription = "O comprei usa a câmera para tirar fotos dos seus produtos.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -305,7 +305,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = "comprei";
+				INFOPLIST_KEY_CFBundleDisplayName = comprei;
 				INFOPLIST_KEY_NSCameraUsageDescription = "O comprei usa a câmera para tirar fotos dos seus produtos.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;

@@ -12,6 +12,7 @@ import SwiftUI
 @Model
 class Product: Identifiable {
     var name: String
+    var brand = ""
     var isFood: Bool = false
     var buyDate: Date?
     var expirationDate: Date?
@@ -21,6 +22,7 @@ class Product: Identifiable {
 
     init(
         name: String,
+        brand: String = "",
         isFood: Bool = false,
         buyDate: Date?,
         expirationDate: Date?,
@@ -28,6 +30,7 @@ class Product: Identifiable {
         id: UUID = UUID()
     ) {
         self.name = name
+        self.brand = brand
         self.isFood = isFood
         self.buyDate = buyDate
         self.expirationDate = expirationDate

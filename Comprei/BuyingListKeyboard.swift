@@ -21,6 +21,8 @@ struct BuyingListTextField: UIViewRepresentable {
         view.returnKeyType = .next
         view.autocapitalizationType = .sentences
         view.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        view.setContentHuggingPriority(.required, for: .vertical)
+        view.setContentCompressionResistancePriority(.required, for: .vertical)
         view.addTarget(context.coordinator, action: #selector(Coordinator.textChanged), for: .editingChanged)
         return view
     }

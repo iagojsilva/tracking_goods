@@ -37,6 +37,7 @@ struct SiriPurchaseChecks {
             precondition(first.name == "sabonete" && first.listName == "Semana 45")
             let older = try context.fetch(FetchDescriptor<BuyingList>())[0]
             precondition(older.items.count == 1 && !older.items[0].isBought)
+            precondition(older.items[0].isFood)
 
             let newer = BuyingList(name: "Mercado")
             newer.createdAt = date.addingTimeInterval(60)
