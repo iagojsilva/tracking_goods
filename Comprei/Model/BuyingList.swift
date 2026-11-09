@@ -7,6 +7,7 @@ final class BuyingList {
     var name: String
     var createdAt = Date()
     var isManuallyCompleted = false
+    var completedAt: Date?
     @Relationship(deleteRule: .cascade, inverse: \BuyingItem.list)
     var items: [BuyingItem] = []
 
@@ -17,7 +18,7 @@ final class BuyingList {
     var boughtItemCount: Int { items.filter(\.isBought).count }
 
     var isDone: Bool {
-        isManuallyCompleted || (!items.isEmpty && items.allSatisfy(\.isBought))
+        isManuallyCompleted
     }
 
     static func defaultName(

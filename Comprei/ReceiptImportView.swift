@@ -151,6 +151,7 @@ struct ReceiptImportView: View {
                 list.items.append(item)
                 position += 1
             }
+            try BuyingListProductSync.synchronize(in: context)
             try context.save()
             dismiss()
         } catch {

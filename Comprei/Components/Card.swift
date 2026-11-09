@@ -29,26 +29,78 @@ struct ProductCard: View {
         self.viewType = viewType
     }
 
+    // The default iPhone photo ratio, in portrait orientation.
+    private let simpleCardWidth: CGFloat = 110
+    private var simpleCardHeight: CGFloat { simpleCardWidth * 4 / 3 }
+
+    private var simpleCard: some View {
+        ZStack {
+            Color.cardBackground
+            if let data = product.uiImage, let image = UIImage(data: data) {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: simpleCardWidth, height: simpleCardHeight)
+                    .clipped()
+                    .saturation(product.finishedDate != nil ? 0 : 1)
+            } else {
+                Text(product.name)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.primaryText)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(6)
+                    .minimumScaleFactor(0.75)
+                    .padding(12)
+            }
+        }
+        .frame(width: simpleCardWidth, height: simpleCardHeight)
+        .clipShape(RoundedRectangle(cornerRadius: 16))
+        .overlay {
+            RoundedRectangle(cornerRadius: 16)
+                .strokeBorder(Color("DividerColor"), lineWidth: 1)
+        }
+        .accessibilityLabel(product.name)
+    }
+
+    private var detailedImage: some View {
+        HStack(alignment: .center) {
+            if let uiImage = UIImage(
+                data: product.uiImage ?? Data.init(capacity: 1)
+            ) {
+                Image(uiImage: uiImage)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 110)
+                    .clipShape(RoundedRectangle(cornerRadius: 16))
+                    .saturation(product.finishedDate != nil ? 0 : 1)
+            } else {
+                Text(product.name)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(Color.primaryText)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(12)
+                    .frame(width: 110, alignment: .center)
+                    .frame(minHeight: 110, alignment: .center)
+                    .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 16))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 16)
+                            .strokeBorder(Color("DividerColor"), lineWidth: 1)
+                    }
+            }
+        }.frame(width: 120)
+    }
+
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
-            HStack(alignment: .center) {
-                if let uiImage = UIImage(
-                    data: product.uiImage ?? Data.init(capacity: 1)
-                ) {
-                    Image(uiImage: uiImage)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 110)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                        .saturation(product.finishedDate != nil ? 0 : 1)
+            Group {
+                if viewType == .simple {
+                    simpleCard
                 } else {
-                    Image(systemName: "camera.viewfinder")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: 100)
-                        .clipShape(RoundedRectangle(cornerRadius: 16))
+                    detailedImage
                 }
-            }.frame(width: 120)
+            }
+            .frame(width: viewType == .simple ? 110 : 120)
 
             if viewType == .detailed {
                 VStack(alignment: .leading, spacing: 8) {
@@ -105,4 +157,24 @@ struct ProductCard: View {
 #Preview {
     ProductCard(product: Product.mockedProducts()[0], viewType: .simple)
         .padding(20)
+}
+
+#Preview("No photo · Light") {
+    VStack(spacing: 24) {
+        ProductCard(product: Product.new(name: "Leite integral"), viewType: .simple)
+        ProductCard(product: Product.new(name: "Pasta de amendoim sem açúcar"))
+    }
+    .padding(20)
+    .background(Color.appBackground)
+    .preferredColorScheme(.light)
+}
+
+#Preview("No photo · Dark") {
+    VStack(spacing: 24) {
+        ProductCard(product: Product.new(name: "Leite integral"), viewType: .simple)
+        ProductCard(product: Product.new(name: "Pasta de amendoim sem açúcar"))
+    }
+    .padding(20)
+    .background(Color.appBackground)
+    .preferredColorScheme(.dark)
 }

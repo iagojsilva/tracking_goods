@@ -204,7 +204,8 @@ struct InventoryView: View {
                         } else {
                             WrappingHStack(
                                 alignment: .leading,
-                                horizontalSpacing: 0
+                                horizontalSpacing: 12,
+                                verticalSpacing: 12
                             ) {
                                 productCards
                             }
@@ -247,6 +248,7 @@ struct Main: View {
     @Query(sort: \Product.finishedDate) private var products: [Product]
 
     @State private var tab: Int = 1
+    @State private var buyingSyncError: String?
 
     var body: some View {
         ZStack {
@@ -263,6 +265,16 @@ struct Main: View {
                 }
             }
         }
+        .task {
+            do {
+                try BuyingListProductSync.synchronize(in: dataContainer.context, backfillCompletedLists: true)
+                try dataContainer.context.save()
+            } catch {
+                dataContainer.context.rollback()
+                buyingSyncError = "Não foi possível atualizar os produtos das listas concluídas. \(error.localizedDescription)"
+            }
+        }
+        .buyingError($buyingSyncError)
     }
 }
 

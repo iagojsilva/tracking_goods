@@ -8,6 +8,7 @@ struct BuyingItemDetailsView: View {
     let item: BuyingItem
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
+    @State private var brandDraft: String?
     @State private var selectedPhoto: PhotosPickerItem?
     @State private var isLoadingPhoto = false
     @State private var errorMessage: String?
@@ -18,11 +19,13 @@ struct BuyingItemDetailsView: View {
         VStack(alignment: .leading, spacing: 16) {
             Divider()
             BrandField(brand: Binding(
-                get: { item.brand },
+                get: { brandDraft ?? item.brand },
                 set: { value in
-                    if item.modelContext != nil, !item.isDeleted { item.brand = value }
+                    brandDraft = value
                 }
-            ), onCommit: { update {} })
+            ), onCommit: {
+                if let brandDraft { update { item.brand = brandDraft } }
+            })
             Toggle("É alimento?", isOn: savedBinding(\.isFood))
 
             if item.isFood {

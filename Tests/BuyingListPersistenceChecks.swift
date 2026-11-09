@@ -52,7 +52,7 @@ struct BuyingListPersistenceChecks {
             milk.isBought = true
             precondition(!list.isDone && list.boughtItemCount == 1)
             bread.isBought = true
-            precondition(list.isDone)
+            precondition(!list.isDone)
             bread.isBought = false
             precondition(!list.isDone)
             list.isManuallyCompleted = true
@@ -86,7 +86,7 @@ struct BuyingListPersistenceChecks {
             context.delete(item)
             try context.save()
             precondition(tryCount(context, BuyingItem.self) == 1)
-            precondition(list.isDone)
+            precondition(!list.isDone)
             let extra = BuyingItem(name: "Ovos", position: 2)
             context.insert(extra)
             list.items.append(extra)
@@ -105,7 +105,7 @@ struct BuyingListPersistenceChecks {
             precondition(tryCount(context, BuyingItem.self) == 0)
         }
         precondition(!BuyingList(name: "Vazia").isDone)
-        print("PASS: weekly names, CRUD, purchase status, automatic/manual completion, reopen, cascade delete")
+        print("PASS: weekly names, CRUD, purchase status, manual completion, reopen, cascade delete")
     }
 
     @MainActor

@@ -61,6 +61,7 @@ struct SiriPurchaseChecks {
             automatic.items.append(bought)
             try context.save()
 
+            automatic.isManuallyCompleted = true
             let added = try BuyingListActions.addItem(named: "Arroz", in: context, date: date, calendar: calendar)
             precondition(added.listID == newer.id)
             precondition(newer.orderedItems.map(\.name) == ["Pão", "Arroz"])

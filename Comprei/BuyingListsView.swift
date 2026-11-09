@@ -10,6 +10,7 @@ func saveBuyingChange(
 ) -> Bool {
     change()
     do {
+        try BuyingListProductSync.synchronize(in: context)
         try context.save()
         return true
     } catch let saveError {
@@ -116,7 +117,7 @@ struct GroceriesListView: View {
                     deletingList = nil
                 }
             } message: {
-                Text("Todos os itens desta lista também serão excluídos.")
+                Text("Todos os itens desta lista também serão excluídos, incluindo os produtos vinculados no inventário.")
             }
             .buyingError($errorMessage)
         }
@@ -137,6 +138,8 @@ private struct BuyingListNameSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var name: String
     @State private var errorMessage: String?
+    @State private var confirmsRename = false
+    @State private var renameConfirmed = false
     @FocusState private var isFocused: Bool
 
     init(list: BuyingList) {
@@ -176,6 +179,12 @@ private struct BuyingListNameSheet: View {
                         .disabled(trimmedName.isEmpty)
                 }
             }
+            .confirmationDialog("Alterar lista concluída?", isPresented: $confirmsRename, titleVisibility: .visible) {
+                Button("Salvar alteração") { renameConfirmed = true; save() }
+                Button("Cancelar", role: .cancel) {}
+            } message: {
+                Text("Esta lista está vinculada a produtos no inventário. Alterações nos itens afetam esses produtos.")
+            }
             .task { isFocused = true }
             .buyingError($errorMessage)
         }
@@ -183,6 +192,10 @@ private struct BuyingListNameSheet: View {
 
     private func save() {
         guard !trimmedName.isEmpty else { return }
+        if (list.isDone || list.completedAt != nil), !renameConfirmed, trimmedName != list.name {
+            confirmsRename = true
+            return
+        }
         if saveBuyingChange(in: context, error: $errorMessage, change: {
             list.name = trimmedName
         }) { dismiss() }
@@ -198,6 +211,11 @@ struct GroceriesFormView: View {
     let buyingList: BuyingList
     var focusNewItemOnOpen = false
     @State private var hasFocusedOnOpen = false
+    @State private var showsEditConfirmation = false
+
+    private var needsEditConfirmation: Bool {
+        buyingList.isDone
+    }
     @Environment(\.modelContext) private var context
     @State private var newItemName = ""
     @State private var isRenaming = false
@@ -245,6 +263,7 @@ struct GroceriesFormView: View {
                 } footer: {
                     Text("\(buyingList.boughtItemCount) de \(buyingList.items.count) comprados")
                 }
+                .disabled(needsEditConfirmation)
 
                 Section {
                     if buyingList.isDone {
@@ -253,7 +272,13 @@ struct GroceriesFormView: View {
                     }
                     if buyingList.isManuallyCompleted {
                         Button("Reabrir lista", systemImage: "arrow.uturn.backward") {
-                            setManuallyCompleted(false)
+                            showsEditConfirmation = true
+                        }
+                        .confirmationDialog("Reabrir lista?", isPresented: $showsEditConfirmation, titleVisibility: .visible) {
+                            Button("Reabrir e atualizar produtos") { setManuallyCompleted(false) }
+                            Button("Cancelar", role: .cancel) {}
+                        } message: {
+                            Text("As alterações nesta lista atualizarão os produtos vinculados no inventário. Desmarcar ou excluir um item removerá seu produto.")
                         }
                     } else if !buyingList.isDone {
                         Button("Concluir lista", systemImage: "checkmark.circle") {
@@ -262,9 +287,9 @@ struct GroceriesFormView: View {
                     }
                 } footer: {
                     if buyingList.isManuallyCompleted {
-                        Text("Esta lista foi encerrada. Os itens não comprados continuam desmarcados.")
+                        Text("Os itens comprados estão no inventário. Alterações nesta lista atualizarão os produtos vinculados.")
                     } else if !buyingList.isDone {
-                        Text("Você pode concluir a lista mesmo sem comprar todos os itens.")
+                        Text("Conclua a lista para adicionar os itens comprados ao inventário. Os itens desmarcados não serão adicionados.")
                     }
                 }
             }
@@ -301,21 +326,30 @@ struct GroceriesFormView: View {
                     .foregroundStyle(.primary)
                 }
                 .accessibilityLabel("Renomear lista: \(buyingList.name)")
+                .disabled(needsEditConfirmation)
             }
             ToolbarItemGroup(placement: .primaryAction) {
                 Button("Importar cupom", systemImage: "doc.text.viewfinder") {
                     focusedField = nil
                     isImportingReceipt = true
                 }
+                .disabled(needsEditConfirmation)
                 EditButton()
+                    .disabled(needsEditConfirmation)
                 Menu {
-                    Button("Renomear lista", systemImage: "pencil") { isRenaming = true }
+                    Button("Renomear lista", systemImage: "pencil") {
+                        isRenaming = true
+                    }
                 } label: {
                     Label("Opções da lista", systemImage: "ellipsis.circle")
                 }
+                .disabled(needsEditConfirmation)
             }
             ToolbarItemGroup(placement: .bottomBar) {
-                Button("Novo item", systemImage: "plus.circle.fill") { focusedField = .newItem }
+                Button("Novo item", systemImage: "plus.circle.fill") {
+                    focusedField = .newItem
+                }
+                .disabled(needsEditConfirmation)
                 Spacer()
                 if focusedField == .newItem {
                     Button("Concluído") {
@@ -357,6 +391,7 @@ struct GroceriesFormView: View {
         focusedField = nil
         _ = saveBuyingChange(in: context, error: $errorMessage) {
             buyingList.isManuallyCompleted = completed
+            if completed && buyingList.completedAt == nil { buyingList.completedAt = Date() }
         }
     }
 
