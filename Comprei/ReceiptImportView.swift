@@ -146,7 +146,7 @@ struct ReceiptImportView: View {
                 try ReceiptProductName.remember(code: entry.code, name: name, in: context)
                 let item = BuyingItem(name: name, position: position)
                 item.receiptProductCode = entry.code
-                item.isBought = true
+                item.setBought(true)
                 context.insert(item)
                 list.items.append(item)
                 position += 1

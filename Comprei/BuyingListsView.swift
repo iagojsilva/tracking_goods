@@ -459,7 +459,7 @@ private struct BuyingItemRow: View {
             HStack {
                 Button {
                     _ = saveBuyingChange(in: context, error: $errorMessage) {
-                        item.isBought.toggle()
+                        item.setBought(!item.isBought)
                     }
                 } label: {
                     Image(systemName: item.isBought ? "checkmark.circle.fill" : "circle")

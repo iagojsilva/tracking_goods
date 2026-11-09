@@ -136,12 +136,15 @@ enum BuyingListProductSync {
                 let product: Product
                 if let linked { product = linked }
                 else {
-                    product = Product(name: item.name, buyDate: list.completedAt, expirationDate: nil)
+                    guard list.isManuallyCompleted else { continue }
+                    product = Product(name: item.name, buyDate: item.boughtAt ?? list.completedAt, expirationDate: nil)
                     product.sourceListID = list.id
                     product.sourceItemID = item.id
                     context.insert(product)
                 }
                 product.name = item.name
+                // Older items have no purchase timestamp; preserve their existing date.
+                product.buyDate = item.boughtAt ?? product.buyDate ?? list.completedAt
                 product.brand = item.brand
                 product.isFood = item.isFood
                 product.expirationDate = item.isFood ? item.expirationDate : nil

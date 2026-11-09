@@ -56,6 +56,7 @@ final class BuyingItem {
     var position: Int
     var createdAt = Date()
     var isBought = false
+    var boughtAt: Date?
     var isFood = true
     var receiptProductCode: String?
     var brand = ""
@@ -66,5 +67,11 @@ final class BuyingItem {
     init(name: String, position: Int) {
         self.name = name
         self.position = position
+    }
+
+    func setBought(_ bought: Bool, date: Date = Date()) {
+        guard bought != isBought else { return }
+        isBought = bought
+        boughtAt = bought ? date : nil
     }
 }
