@@ -228,7 +228,7 @@ struct InventoryView: View {
                             Image(systemName: "text.justify.left")
                         }
                     }
-                    ToolbarSpacer()
+                    ToolbarSpacer(.fixed, placement: .primaryAction)
                 }
                 ToolbarItem(placement: .primaryAction) {
                     Button("Adicionar produto", systemImage: "plus") {
