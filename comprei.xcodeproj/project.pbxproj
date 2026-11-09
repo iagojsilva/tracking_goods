@@ -6,8 +6,44 @@
 	objectVersion = 90;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A00000000000000000000001 /* BuyingListActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000011 /* BuyingListActivityAttributes.swift */; };
+		A00000000000000000000002 /* BuyingListActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000012 /* BuyingListActivityIntents.swift */; };
+		A00000000000000000000003 /* BuyingListActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000011 /* BuyingListActivityAttributes.swift */; };
+		A00000000000000000000004 /* BuyingListActivityIntents.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000012 /* BuyingListActivityIntents.swift */; };
+		A00000000000000000000005 /* CompreiLiveActivity.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = A00000000000000000000013 /* CompreiLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+ A00000000000000000000006 = {isa = PBXBuildFile; fileRef = A00000000000000000000016; };
+ A00000000000000000000007 = {isa = PBXBuildFile; fileRef = A00000000000000000000016; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A00000000000000000000021 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 000000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A00000000000000000000030;
+			remoteInfo = CompreiLiveActivity;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A00000000000000000000022 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = PlugIns;
+			files = (
+				A00000000000000000000005 /* CompreiLiveActivity.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
 		000000000000000000000120 /* comprei.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = comprei.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000000011 /* BuyingListActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyingListActivityAttributes.swift; sourceTree = "<group>"; };
+		A00000000000000000000012 /* BuyingListActivityIntents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyingListActivityIntents.swift; sourceTree = "<group>"; };
+		A00000000000000000000013 /* CompreiLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CompreiLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+ A00000000000000000000016 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuyingListActivitySnapshot.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -16,10 +52,20 @@
 			path = Comprei;
 			sourceTree = "<group>";
 		};
+		A00000000000000000000014 /* CompreiLiveActivity */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = CompreiLiveActivity;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		000000000000000130000000 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		A00000000000000000000032 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			files = (
 			);
@@ -31,6 +77,8 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000010 /* Comprei */,
+				A00000000000000000000014 /* CompreiLiveActivity */,
+				A00000000000000000000015 /* Shared */,
 				000000000000000000000020 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -39,8 +87,19 @@
 			isa = PBXGroup;
 			children = (
 				000000000000000000000120 /* comprei.app */,
+				A00000000000000000000013 /* CompreiLiveActivity.appex */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A00000000000000000000015 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000011 /* BuyingListActivityAttributes.swift */,
+				A00000000000000000000012 /* BuyingListActivityIntents.swift */,
+				A00000000000000000000016 /* BuyingListActivitySnapshot.swift */,
+			);
+			path = Shared;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -53,8 +112,12 @@
 				000000000000000120000000 /* Sources */,
 				000000000000000130000000 /* Frameworks */,
 				000000000000000140000000 /* Resources */,
+				A00000000000000000000022 /* Embed App Extensions */,
 			);
 			buildRules = (
+			);
+			dependencies = (
+				A00000000000000000000023 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				000000000000000000000010 /* Comprei */,
@@ -63,6 +126,24 @@
 			productName = comprei;
 			productReference = 000000000000000000000120 /* comprei.app */;
 			productType = "com.apple.product-type.application";
+		};
+		A00000000000000000000030 /* CompreiLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000000040 /* Build configuration list for PBXNativeTarget "CompreiLiveActivity" */;
+			buildPhases = (
+				A00000000000000000000031 /* Sources */,
+				A00000000000000000000032 /* Frameworks */,
+				A00000000000000000000033 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				A00000000000000000000014 /* CompreiLiveActivity */,
+			);
+			name = CompreiLiveActivity;
+			productName = CompreiLiveActivity;
+			productReference = A00000000000000000000013 /* CompreiLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -95,6 +176,7 @@
 			projectRoot = "";
 			targets = (
 				000000000000000100000000 /* comprei */,
+				A00000000000000000000030 /* CompreiLiveActivity */,
 			);
 		};
 /* End PBXProject section */
@@ -105,15 +187,39 @@
 			files = (
 			);
 		};
+		A00000000000000000000033 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		000000000000000120000000 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			files = (
+				A00000000000000000000001 /* BuyingListActivityAttributes.swift in Sources */,
+				A00000000000000000000002 /* BuyingListActivityIntents.swift in Sources */,
+				A00000000000000000000006 /* BuyingListActivitySnapshot.swift in Sources */,
+			);
+		};
+		A00000000000000000000031 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				A00000000000000000000003 /* BuyingListActivityAttributes.swift in Sources */,
+				A00000000000000000000004 /* BuyingListActivityIntents.swift in Sources */,
+				A00000000000000000000007 /* BuyingListActivitySnapshot.swift in Sources */,
 			);
 		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A00000000000000000000023 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A00000000000000000000030 /* CompreiLiveActivity */;
+			targetProxy = A00000000000000000000021 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		000000000000000011000000 /* Debug configuration for PBXProject "comprei" */ = {
@@ -260,6 +366,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/AppInfo.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = comprei;
 				INFOPLIST_KEY_NSCameraUsageDescription = "O comprei usa a câmera para tirar fotos dos seus produtos e importar cupons fiscais.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -305,6 +412,7 @@
 				ENABLE_APP_SANDBOX = NO;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/AppInfo.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = comprei;
 				INFOPLIST_KEY_NSCameraUsageDescription = "O comprei usa a câmera para tirar fotos dos seus produtos e importar cupons fiscais.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -338,6 +446,62 @@
 			};
 			name = Release;
 		};
+		A00000000000000000000041 /* Debug configuration for PBXNativeTarget "CompreiLiveActivity" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 64CBB3T3ML;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/LiveActivityInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Lista de compras";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.comprei.liveactivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A00000000000000000000042 /* Release configuration for PBXNativeTarget "CompreiLiveActivity" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 64CBB3T3ML;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Config/LiveActivityInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Lista de compras";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.6;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.comprei.liveactivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) WIDGET_EXTENSION";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -354,6 +518,14 @@
 			buildConfigurations = (
 				000000000000000111000000 /* Debug configuration for PBXNativeTarget "comprei" */,
 				000000000000000112000000 /* Release configuration for PBXNativeTarget "comprei" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		A00000000000000000000040 /* Build configuration list for PBXNativeTarget "CompreiLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000000041 /* Debug configuration for PBXNativeTarget "CompreiLiveActivity" */,
+				A00000000000000000000042 /* Release configuration for PBXNativeTarget "CompreiLiveActivity" */,
 			);
 			defaultConfigurationName = Release;
 		};

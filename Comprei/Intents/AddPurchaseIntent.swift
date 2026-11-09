@@ -26,6 +26,7 @@ struct AddPurchaseIntent: AppIntent {
         do {
             let container = try DataContainer.persistentModelContainer()
             added = try BuyingListActions.addItem(named: itemName, in: container.mainContext)
+            await BuyingListLiveActivity.refresh(in: container.mainContext)
             // Background Siri actions update existing authorization without showing a prompt.
             do {
                 try await BuyingListReminders.shared.refresh(in: container.mainContext, requestPermission: false)

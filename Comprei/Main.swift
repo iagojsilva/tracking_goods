@@ -260,6 +260,7 @@ struct Main: View {
     @Query(sort: \Product.finishedDate) private var products: [Product]
     @Query(sort: \BuyingList.createdAt) private var reminderLists: [BuyingList]
 
+    @State private var navigation = BuyingListNavigation()
     @State private var tab: Int = 1
     @State private var buyingSyncError: String?
     @State private var reminderError: String?
@@ -292,6 +293,34 @@ struct Main: View {
             } catch {
                 dataContainer.context.rollback()
                 buyingSyncError = "Não foi possível atualizar os produtos das listas concluídas. \(error.localizedDescription)"
+            }
+        }
+        .environment(navigation)
+        .onOpenURL { url in
+            guard url.scheme == "comprei", url.host == "buying-list",
+                  let id = UUID(uuidString: url.lastPathComponent) else { return }
+            do {
+                let lists = try dataContainer.context.fetch(FetchDescriptor<BuyingList>())
+                guard let list = lists.first(where: { $0.id == id }) else { return }
+                let add = URLComponents(url: url, resolvingAgainstBaseURL: false)?
+                    .queryItems?.contains(where: { $0.name == "add" && $0.value == "true" }) == true
+                tab = 1
+                navigation.open(list, addItem: add)
+            } catch {
+                buyingSyncError = "Não foi possível abrir a lista. \(error.localizedDescription)"
+            }
+        }
+        .onChange(of: tab) { _, selected in
+            if selected != 1 { BuyingListLiveActivity.visibleListID = nil }
+            else { BuyingListLiveActivity.visibleListID = navigation.path.last?.id }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .inactive, tab == 1 {
+                BuyingListLiveActivity.startVisibleList(in: dataContainer.context)
+            } else if phase == .background {
+                BuyingListLiveActivity.didEnterBackground()
+            } else if phase == .active {
+                Task { await BuyingListLiveActivity.didBecomeActive(in: dataContainer.context) }
             }
         }
         .buyingError($buyingSyncError)

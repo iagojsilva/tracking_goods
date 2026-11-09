@@ -14,6 +14,7 @@ func saveBuyingChange(
         try context.save()
         // Finish updating scheduled reminders even if the view disappears or the app backgrounds.
         Task {
+            await BuyingListLiveActivity.refresh(in: context)
             do {
                 try await BuyingListReminders.shared.refresh(in: context, requestPermission: false)
             } catch {
@@ -42,15 +43,16 @@ extension View {
 }
 
 struct GroceriesListView: View {
+    @Environment(BuyingListNavigation.self) private var navigation
     @Environment(\.modelContext) private var context
     @Query(sort: \BuyingList.createdAt, order: .reverse) private var buyingLists: [BuyingList]
-    @State private var createdList: BuyingList?
     @State private var editingList: BuyingList?
     @State private var deletingList: BuyingList?
     @State private var errorMessage: String?
 
     var body: some View {
-        NavigationStack {
+        @Bindable var navigation = navigation
+        NavigationStack(path: $navigation.path) {
             CollectionPage(title: "Listas de compras") {
                 if buyingLists.isEmpty {
                     CollectionEmptyState(
@@ -63,9 +65,7 @@ struct GroceriesListView: View {
                 } else {
                     List {
                         ForEach(buyingLists) { list in
-                            NavigationLink {
-                                GroceriesFormView(buyingList: list)
-                            } label: {
+                            NavigationLink(value: list) {
                                 HStack(spacing: 12) {
                                     Image(systemName: list.isDone ? "checkmark.circle.fill" : "list.bullet")
                                         .font(.title2)
@@ -105,8 +105,8 @@ struct GroceriesListView: View {
                     Button("Nova lista", systemImage: "plus", action: createList)
                 }
             }
-            .navigationDestination(item: $createdList) { list in
-                GroceriesFormView(buyingList: list, focusNewItemOnOpen: true)
+            .navigationDestination(for: BuyingList.self) { list in
+                GroceriesFormView(buyingList: list, focusNewItemOnOpen: navigation.addItemListID == list.id)
             }
             .sheet(item: $editingList) { BuyingListNameSheet(list: $0) }
             .confirmationDialog(
@@ -135,7 +135,7 @@ struct GroceriesListView: View {
         if saveBuyingChange(in: context, error: $errorMessage, change: {
             context.insert(list)
         }) {
-            createdList = list
+            navigation.open(list, addItem: true)
         }
     }
 }
@@ -216,6 +216,8 @@ enum BuyingItemField: Hashable {
 }
 
 struct GroceriesFormView: View {
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(BuyingListNavigation.self) private var navigation
     let buyingList: BuyingList
     var focusNewItemOnOpen = false
     @State private var hasFocusedOnOpen = false
@@ -316,6 +318,7 @@ struct GroceriesFormView: View {
             if focusNewItemOnOpen, !hasFocusedOnOpen {
                 hasFocusedOnOpen = true
                 focusedField = .newItem
+                if navigation.addItemListID == buyingList.id { navigation.addItemListID = nil }
             }
         }
         .toolbar {
@@ -371,7 +374,25 @@ struct GroceriesFormView: View {
         .onChange(of: focusedField) { previous, current in
             if previous == .newItem, current != .newItem { addItem() }
         }
-        .onDisappear { addItem() }
+        .onAppear { BuyingListLiveActivity.visibleListID = buyingList.id }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .inactive {
+                focusedField = nil
+                addItem()
+            }
+        }
+        .onChange(of: navigation.addItemRequest) { _, _ in
+            if navigation.addItemListID == buyingList.id, !buyingList.isDone {
+                focusedField = .newItem
+                navigation.addItemListID = nil
+            }
+        }
+        .onDisappear {
+            addItem()
+            if BuyingListLiveActivity.visibleListID == buyingList.id {
+                BuyingListLiveActivity.visibleListID = nil
+            }
+        }
         .sheet(isPresented: $isImportingReceipt) { ReceiptImportView(list: buyingList) }
         .sheet(isPresented: $isRenaming) { BuyingListNameSheet(list: buyingList) }
         .buyingError($errorMessage)

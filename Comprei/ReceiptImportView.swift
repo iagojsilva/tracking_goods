@@ -153,6 +153,7 @@ struct ReceiptImportView: View {
             }
             try BuyingListProductSync.synchronize(in: context)
             try context.save()
+            Task { await BuyingListLiveActivity.refresh(in: context) }
             dismiss()
         } catch {
             context.rollback()
