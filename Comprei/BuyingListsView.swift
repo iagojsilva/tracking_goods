@@ -213,7 +213,8 @@ struct GroceriesFormView: View {
                         BuyingItemRow(
                             item: item,
                             focusedField: $focusedField,
-                            onNext: { focusNextItem(after: item) }
+                            onNext: { focusNextItem(after: item) },
+                            onDelete: { deleteItems([item]) }
                         )
                         .id(BuyingItemField.item(item.id))
                     }
@@ -367,13 +368,22 @@ struct GroceriesFormView: View {
 
     private func deleteItems(at offsets: IndexSet) {
         let items = buyingList.orderedItems
-        _ = saveBuyingChange(in: context, error: $errorMessage) {
-            for index in offsets {
-                let item = items[index]
-                buyingList.items.removeAll { $0.id == item.id }
-                context.delete(item)
-            }
+        _ = deleteItems(offsets.map { items[$0] })
+    }
+
+    @discardableResult
+    private func deleteItems(_ items: [BuyingItem]) -> Bool {
+        let items = items.filter { $0.modelContext != nil && !$0.isDeleted }
+        guard !items.isEmpty else { return false }
+        let deletedIDs = Set(items.map(\.id))
+        let saved = saveBuyingChange(in: context, error: $errorMessage) {
+            buyingList.items.removeAll { deletedIDs.contains($0.id) }
+            for item in items { context.delete(item) }
         }
+        if saved, case let .item(id) = focusedField, deletedIDs.contains(id) {
+            focusedField = nil
+        }
+        return saved
     }
 
     private func moveItems(from offsets: IndexSet, to destination: Int) {
@@ -391,16 +401,20 @@ private struct BuyingItemRow: View {
     @State private var name: String
     @State private var errorMessage: String?
     @State private var isExpanded = false
+    @State private var isEmptyDeletionScheduled = false
     let focusedField: Binding<BuyingItemField?>
     let onNext: () -> Void
+    let onDelete: () -> Bool
 
     init(
         item: BuyingItem,
         focusedField: Binding<BuyingItemField?>,
-        onNext: @escaping () -> Void
+        onNext: @escaping () -> Void,
+        onDelete: @escaping () -> Bool
     ) {
         self.focusedField = focusedField
         self.onNext = onNext
+        self.onDelete = onDelete
         self.item = item
         _name = State(initialValue: item.name)
     }
@@ -428,7 +442,7 @@ private struct BuyingItemRow: View {
                     focusedField: focusedField,
                     field: .item(item.id),
                     isBought: item.isBought,
-                    onReturn: { commit(); onNext() }
+                    onReturn: { onNext(); commit() }
                 )
                 .fixedSize(horizontal: false, vertical: true)
                 .onChange(of: focusedField.wrappedValue) { previous, current in
@@ -464,13 +478,33 @@ private struct BuyingItemRow: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button("Excluir item", systemImage: "trash", role: .destructive) {
+                _ = onDelete()
+            }
+        }
+        .accessibilityAction(named: "Excluir item") { _ = onDelete() }
         .buyingError($errorMessage)
     }
 
     private func commit() {
         guard item.modelContext != nil, !item.isDeleted else { return }
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { name = item.name; return }
+        guard !trimmed.isEmpty else {
+            // UIKit must finish resigning the field before List removes its cell.
+            // A synchronous deletion here can reenter endEditing / cell updates.
+            guard !isEmptyDeletionScheduled else { return }
+            isEmptyDeletionScheduled = true
+            DispatchQueue.main.async {
+                isEmptyDeletionScheduled = false
+                guard item.modelContext != nil, !item.isDeleted,
+                      focusedField.wrappedValue != .item(item.id),
+                      name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+                if !onDelete() { name = item.name }
+            }
+            return
+        }
         guard trimmed != item.name else { name = trimmed; return }
         do {
             if let code = item.receiptProductCode {

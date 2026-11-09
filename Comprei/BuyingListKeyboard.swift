@@ -54,6 +54,13 @@ struct BuyingListTextField: UIViewRepresentable {
     final class ItemTextField: UITextField {
         var wantsFocus = false
 
+        override func resignFirstResponder() -> Bool {
+            // List may move the cell during dismissal. Do not let didMoveToWindow
+            // restore focus using the previous SwiftUI update's cached value.
+            wantsFocus = false
+            return super.resignFirstResponder()
+        }
+
         override func didMoveToWindow() {
             super.didMoveToWindow()
             if window != nil, wantsFocus, !isFirstResponder { becomeFirstResponder() }
@@ -139,8 +146,9 @@ struct TapOutsideToDismissKeyboard: UIViewRepresentable {
         ) -> Bool { true }
 
         @objc private func dismissKeyboard() {
-            onDismiss?()
+            // Complete UIKit's responder transition before publishing focus changes.
             observedWindow?.endEditing(true)
+            onDismiss?()
         }
     }
 }
