@@ -13,34 +13,42 @@ struct BuyingItemDetailsView: View {
     @State private var isLoadingPhoto = false
     @State private var errorMessage: String?
     @State private var isShowingCamera = false
+    @State private var isShowingPhotoLibrary = false
     @State private var isCameraPermissionDenied = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Divider()
+        VStack(alignment: .leading, spacing: 0) {
             BrandField(brand: Binding(
                 get: { brandDraft ?? item.brand },
-                set: { value in
-                    brandDraft = value
-                }
+                set: { value in brandDraft = value }
             ), onCommit: {
                 if let brandDraft { update { item.brand = brandDraft } }
             })
+            .padding(.vertical, 12)
+
+            Divider()
             Toggle("É alimento?", isOn: savedBinding(\.isFood))
+                .padding(.vertical, 12)
 
             if item.isFood {
+                Divider()
                 Toggle("Adicionar data de validade", isOn: Binding(
                     get: { item.expirationDate != nil },
                     set: { enabled in update { item.expirationDate = enabled ? Date() : nil } }
                 ))
+                .padding(.vertical, 12)
+
                 if item.expirationDate != nil {
+                    Divider()
                     DatePicker("Data de validade", selection: Binding(
                         get: { item.expirationDate ?? Date() },
                         set: { date in update { item.expirationDate = date } }
                     ), displayedComponents: .date)
+                    .padding(.vertical, 12)
                 }
             }
 
+            Divider()
             if let data = item.uiImage, let image = UIImage(data: data) {
                 Image(uiImage: image)
                     .resizable()
@@ -48,29 +56,39 @@ struct BuyingItemDetailsView: View {
                     .frame(maxWidth: .infinity, maxHeight: 180, alignment: .leading)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .accessibilityLabel("Foto de \(item.name)")
+                    .padding(.top, 12)
             }
-            Button("Tirar foto", systemImage: "camera", action: openCamera)
-                .buttonStyle(.borderless)
-                .disabled(isLoadingPhoto)
 
             HStack {
-                PhotosPicker(selection: $selectedPhoto, matching: .images) {
+                Menu {
+                    Button("Tirar foto", systemImage: "camera", action: openCamera)
+                    Button("Escolher da galeria", systemImage: "photo.on.rectangle") {
+                        isShowingPhotoLibrary = true
+                    }
+                    if item.uiImage != nil {
+                        Button("Remover foto", systemImage: "trash", role: .destructive) {
+                            update { item.uiImage = nil }
+                            selectedPhoto = nil
+                        }
+                    }
+                } label: {
                     Label(item.uiImage == nil ? "Adicionar foto" : "Trocar foto", systemImage: "photo")
                 }
                 .buttonStyle(.borderless)
                 .disabled(isLoadingPhoto)
 
-                if isLoadingPhoto { ProgressView().accessibilityLabel("Carregando foto") }
                 Spacer()
-                if item.uiImage != nil {
-                    Button("Remover foto", role: .destructive) {
-                        update { item.uiImage = nil }
-                        selectedPhoto = nil
-                    }
-                    .buttonStyle(.borderless)
-                }
+                if isLoadingPhoto { ProgressView().accessibilityLabel("Carregando foto") }
             }
+            .padding(.vertical, 12)
         }
+        .padding(.horizontal, 12)
+        .background(Color.cardBackground, in: RoundedRectangle(cornerRadius: 12))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12)
+                .strokeBorder(Color("DividerColor"), lineWidth: 1)
+        }
+        .photosPicker(isPresented: $isShowingPhotoLibrary, selection: $selectedPhoto, matching: .images)
         .fullScreenCover(isPresented: $isShowingCamera) {
             CameraPicker(imageData: savedBinding(\.uiImage))
                 .ignoresSafeArea()

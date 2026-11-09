@@ -24,6 +24,7 @@ struct AddProduct: View {
     @State private var selectedImage: Data? = nil
     @State private var selectedItem: PhotosPickerItem? = nil
     @State private var showingCamera = false
+    @State private var showingPhotoLibrary = false
 
     init(product: Product?) {
         self.product = product
@@ -59,14 +60,24 @@ struct AddProduct: View {
                         displayedComponents: .date
                     )
 
-                    Button("Tirar foto") {
-                        showingCamera = true
+                    Menu {
+                        Button("Tirar foto", systemImage: "camera") {
+                            showingCamera = true
+                        }
+                        Button("Escolher da galeria", systemImage: "photo.on.rectangle") {
+                            showingPhotoLibrary = true
+                        }
+                    } label: {
+                        Label(
+                            selectedImage == nil ? "Adicionar foto" : "Trocar foto",
+                            systemImage: "photo"
+                        )
                     }
                     .fullScreenCover(isPresented: $showingCamera) {
                         CameraPicker(imageData: $selectedImage)
                     }
-                    PhotosPicker(
-                        "Selecione imagem do produto",
+                    .photosPicker(
+                        isPresented: $showingPhotoLibrary,
                         selection: $selectedItem,
                         matching: .images
                     )
