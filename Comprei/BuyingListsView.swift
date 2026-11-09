@@ -12,6 +12,14 @@ func saveBuyingChange(
     do {
         try BuyingListProductSync.synchronize(in: context)
         try context.save()
+        // Finish updating scheduled reminders even if the view disappears or the app backgrounds.
+        Task {
+            do {
+                try await BuyingListReminders.shared.refresh(in: context, requestPermission: false)
+            } catch {
+                print("Could not update buying list reminders: \(error)")
+            }
+        }
         return true
     } catch let saveError {
         context.rollback()

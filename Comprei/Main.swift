@@ -255,11 +255,20 @@ struct InventoryView: View {
 }
 
 struct Main: View {
+    @Environment(\.scenePhase) private var scenePhase
     @Environment(DataContainer.self) private var dataContainer
     @Query(sort: \Product.finishedDate) private var products: [Product]
+    @Query(sort: \BuyingList.createdAt) private var reminderLists: [BuyingList]
 
     @State private var tab: Int = 1
     @State private var buyingSyncError: String?
+    @State private var reminderError: String?
+
+    private var reminderUpdateKey: [String] {
+        [scenePhase == .active ? "active" : "inactive"] + reminderLists.map {
+            "\($0.id):\($0.isDone):\($0.name)"
+        }
+    }
 
     var body: some View {
         ZStack {
@@ -286,6 +295,22 @@ struct Main: View {
             }
         }
         .buyingError($buyingSyncError)
+        .task(id: reminderUpdateKey) {
+            guard scenePhase == .active else { return }
+            do {
+                try await BuyingListReminders.shared.refresh(in: dataContainer.context, requestPermission: true)
+            } catch {
+                reminderError = error.localizedDescription
+            }
+        }
+        .alert("Não foi possível agendar os lembretes", isPresented: Binding(
+            get: { reminderError != nil },
+            set: { if !$0 { reminderError = nil } }
+        )) {
+            Button("OK", role: .cancel) { reminderError = nil }
+        } message: {
+            Text(reminderError ?? "")
+        }
     }
 }
 

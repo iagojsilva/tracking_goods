@@ -26,6 +26,12 @@ struct AddPurchaseIntent: AppIntent {
         do {
             let container = try DataContainer.persistentModelContainer()
             added = try BuyingListActions.addItem(named: itemName, in: container.mainContext)
+            // Background Siri actions update existing authorization without showing a prompt.
+            do {
+                try await BuyingListReminders.shared.refresh(in: container.mainContext, requestPermission: false)
+            } catch {
+                print("Could not update buying list reminders: \(error)")
+            }
         } catch {
             throw PurchaseError.couldNotSave
         }
