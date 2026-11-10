@@ -45,6 +45,7 @@ struct ProductCard: View {
                     .saturation(product.finishedDate != nil ? 0 : 1)
             } else {
                 Text(product.name)
+                    .strikethrough(product.finishedDate != nil)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.primaryText)
                     .multilineTextAlignment(.center)
@@ -75,6 +76,7 @@ struct ProductCard: View {
                     .saturation(product.finishedDate != nil ? 0 : 1)
             } else {
                 Text(product.name)
+                    .strikethrough(product.finishedDate != nil)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.primaryText)
                     .multilineTextAlignment(.center)
@@ -105,6 +107,7 @@ struct ProductCard: View {
             if viewType == .detailed {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(product.name)
+                        .strikethrough(product.finishedDate != nil)
                         .font(.headline)
                         .padding(
                             EdgeInsets(

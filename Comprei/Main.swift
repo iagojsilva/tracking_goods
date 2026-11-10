@@ -25,6 +25,7 @@ struct AddProduct: View {
     @State private var selectedItem: PhotosPickerItem? = nil
     @State private var showingCamera = false
     @State private var showingPhotoLibrary = false
+    @State private var completionError: String?
 
     init(product: Product?) {
         self.product = product
@@ -82,13 +83,11 @@ struct AddProduct: View {
                         matching: .images
                     )
                     if let product {
-                        if product.finishedDate == nil {
-                            Button {
-                                product.finishedDate = Date()
-                                dismiss()
-                            } label: {
-                                Text("Finalizar")
-                            }
+                        Button(
+                            product.finishedDate == nil ? "Finalizar" : "Desfazer finalização",
+                            systemImage: product.finishedDate == nil ? "checkmark.circle" : "arrow.uturn.backward"
+                        ) {
+                            updateCompletion(product)
                         }
                     }
                 }
@@ -143,7 +142,16 @@ struct AddProduct: View {
                 }
             }
 
-        }.onChange(
+        }
+        .alert("Não foi possível atualizar o produto", isPresented: Binding(
+            get: { completionError != nil },
+            set: { if !$0 { completionError = nil } }
+        )) {
+            Button("OK", role: .cancel) { completionError = nil }
+        } message: {
+            Text(completionError ?? "")
+        }
+        .onChange(
             of: selectedItem,
             { _, newItem in
                 Task {
@@ -155,6 +163,18 @@ struct AddProduct: View {
                 }
             }
         )
+    }
+
+    private func updateCompletion(_ product: Product) {
+        guard product.modelContext != nil, !product.isDeleted else { return }
+        product.finishedDate = product.finishedDate == nil ? Date() : nil
+        do {
+            try dataContainer.context.save()
+            dismiss()
+        } catch {
+            dataContainer.context.rollback()
+            completionError = error.localizedDescription
+        }
     }
 }
 
